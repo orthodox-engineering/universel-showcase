@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Universel: an enterprise-grade language for the JVM</title>
+  <meta name="description" content="Universel navigates, queries and transforms any data with expressions that compile to JVM bytecode, and grows into a whole language. Try it in the Universel Showcase. Open source soon.">
+  <meta name="theme-color" content="#0B1426">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+  <style>
+    /* Universel's brand ("Pathfinder"): tokens as in brand.css; fonts self-hosted (SIL Open Font License). */
+    @font-face { font-family: 'Space Grotesk'; font-weight: 500; font-display: swap; src: url(assets/fonts/SpaceGrotesk-500.woff2) format('woff2'); }
+    @font-face { font-family: 'Space Grotesk'; font-weight: 600; font-display: swap; src: url(assets/fonts/SpaceGrotesk-600.woff2) format('woff2'); }
+    @font-face { font-family: 'Space Grotesk'; font-weight: 700; font-display: swap; src: url(assets/fonts/SpaceGrotesk-700.woff2) format('woff2'); }
+    @font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url(assets/fonts/Inter-400.woff2) format('woff2'); }
+    @font-face { font-family: 'Inter'; font-weight: 500; font-display: swap; src: url(assets/fonts/Inter-500.woff2) format('woff2'); }
+    @font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url(assets/fonts/Inter-600.woff2) format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-display: swap; src: url(assets/fonts/JetBrainsMono-400.woff2) format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-weight: 500; font-display: swap; src: url(assets/fonts/JetBrainsMono-500.woff2) format('woff2'); }
+
+    :root {
+      --uel-midnight: #0B1426; --uel-panel: #13203A; --uel-teal: #2DD4BF; --uel-teal-deep: #0F766E;
+      --uel-amber: #F5B83D; --uel-mist: #E6EDF5; --uel-slate: #64748B; --uel-muted: #7F8FA8;
+      --uel-success: #34D399;
+      --uel-syntax-keyword: #F5B83D; --uel-syntax-name: #E6EDF5; --uel-syntax-operator: #2DD4BF;
+      --uel-syntax-string: #A7F3D0; --uel-syntax-number: #FDBA74; --uel-syntax-comment: #64748B;
+      --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+      --body: 'Inter', system-ui, sans-serif;
+      --code: 'JetBrains Mono', Menlo, Consolas, monospace;
+      --line: rgba(230, 237, 245, 0.10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--uel-midnight); color: var(--uel-mist); font-family: var(--body);
+      font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+      font-variant-ligatures: none; /* code shown exactly as written */
+    }
+    a { color: var(--uel-teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--uel-teal); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(28px, 3.4vw, 38px); margin-bottom: 14px; }
+    h3 { font-size: 19px; margin-bottom: 6px; }
+    p { margin: 0 0 14px; }
+    code, pre { font-family: var(--code); font-size: 0.9em; }
+    .muted { color: var(--uel-muted); }
+    .eyebrow { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--uel-teal); margin-bottom: 14px; }
+
+    /* Header */
+    header { border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(11, 20, 38, 0.92); backdrop-filter: blur(8px); z-index: 10; }
+    header .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+    .lockup { display: flex; align-items: center; gap: 10px; color: var(--uel-mist); }
+    .lockup:hover { text-decoration: none; }
+    .wordmark { font-family: var(--display); font-weight: 600; font-size: 25px; letter-spacing: -0.01em; line-height: 1; }
+    nav { margin-left: auto; display: flex; gap: 26px; font-size: 15px; }
+    nav a { color: var(--uel-muted); }
+    nav a:hover { color: var(--uel-mist); text-decoration: none; }
+
+    /* Hero */
+    .hero { position: relative; overflow: hidden; padding: 96px 0 88px; }
+    .hero .contours { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .hero .wrap { position: relative; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: center; }
+    .hero h1 { font-size: clamp(34px, 4.2vw, 50px); margin-bottom: 20px; }
+    .lead { font-size: 19px; color: #C9D4E1; max-width: 34em; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(45, 212, 191, 0.4); color: var(--uel-teal); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; margin-bottom: 22px; }
+    .badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--uel-amber); }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+    .button { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; padding: 12px 22px; border-radius: 10px; border: 1px solid transparent; }
+    .button:hover { text-decoration: none; }
+    .button.primary { background: var(--uel-amber); color: var(--uel-midnight); }
+    .button.primary:hover { filter: brightness(1.06); }
+    .button.quiet { border-color: var(--line); color: var(--uel-mist); }
+    .button.quiet:hover { border-color: var(--uel-teal); }
+
+    .code-card { background: var(--uel-panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px 28px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35); }
+    .code-card { min-width: 0; }
+    .code-card pre { margin: 0; font-size: 14px; line-height: 1.75; white-space: pre; overflow-x: auto; }
+    .k { color: var(--uel-syntax-keyword); } .n { color: var(--uel-syntax-name); } .o { color: var(--uel-syntax-operator); }
+    .s { color: var(--uel-syntax-string); } .d { color: var(--uel-syntax-number); } .c { color: var(--uel-syntax-comment); }
+
+    /* Sections */
+    section { padding: 88px 0; border-top: 1px solid var(--line); }
+    .intro { max-width: 46em; margin-bottom: 44px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card { background: var(--uel-panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+    .card p { color: #C9D4E1; font-size: 15.5px; margin: 0; }
+    .card code { color: var(--uel-teal); }
+    .node { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; vertical-align: 1px; }
+    .node.start { background: var(--uel-amber); }
+    .node.ring { border: 3px solid var(--uel-teal); }
+    .node.end { background: var(--uel-teal); box-shadow: inset 0 0 0 3px var(--uel-teal), inset 0 0 0 6px var(--uel-panel); }
+
+    /* Roadmap */
+    .route { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 0; }
+    .route::before { content: ''; position: absolute; left: 9px; top: 12px; bottom: 12px; border-left: 2px dotted rgba(127, 143, 168, 0.55); }
+    .route li { position: relative; padding: 0 0 22px 44px; }
+    .route li::before { content: ''; position: absolute; left: 1px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--uel-midnight); border: 3px solid var(--uel-teal); box-sizing: content-box; width: 10px; height: 10px; }
+    .route li.done::before { background: var(--uel-teal); }
+    .route li.next::before { border-color: var(--uel-amber); }
+    .route li.goal::before { background: var(--uel-amber); border-color: var(--uel-amber); }
+    .route strong { font-family: var(--display); font-weight: 600; font-size: 17px; }
+    .route span { display: block; color: var(--uel-muted); font-size: 15px; }
+    .roadmap { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    .roadmap h3 { margin-bottom: 18px; color: var(--uel-muted); font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .yardstick { margin-top: 10px; padding: 18px 22px; border-left: 3px solid var(--uel-amber); background: var(--uel-panel); border-radius: 0 12px 12px 0; color: #C9D4E1; }
+
+    /* Showcase */
+    .shot { display: block; width: 100%; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35); }
+    .ticks { list-style: none; padding: 0; margin: 26px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; }
+    .ticks li { padding-left: 26px; position: relative; color: #C9D4E1; }
+    .ticks li::before { content: '✓'; position: absolute; left: 0; color: var(--uel-success); font-weight: 700; }
+
+    /* Try it */
+    .steps { counter-reset: step; display: grid; gap: 18px; max-width: 820px; }
+    .step { counter-increment: step; display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; }
+    .step::before { content: counter(step); font-family: var(--display); font-weight: 700; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--uel-panel); border: 1px solid var(--line); color: var(--uel-amber); }
+    .command { display: flex; align-items: center; gap: 12px; background: #070D19; border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 12px 18px; margin-top: 8px; }
+    .command code { flex: 1; color: var(--uel-mist); font-size: 14.5px; overflow-x: auto; white-space: nowrap; }
+    .command code::before { content: '$ '; color: var(--uel-slate); }
+    .copy { font: 600 13px var(--body); color: var(--uel-mist); background: var(--uel-panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+    .copy:hover { border-color: var(--uel-teal); }
+    .note { margin-top: 28px; max-width: 820px; padding: 16px 20px; border: 1px solid rgba(245, 184, 61, 0.35); border-radius: 12px; color: #C9D4E1; font-size: 15px; }
+    .note strong { color: var(--uel-amber); }
+.platforms { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 14.5px; }
+    .platform { font: 500 13.5px var(--body); color: var(--uel-muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; cursor: pointer; }
+    .platform:hover { color: var(--uel-mist); border-color: var(--uel-teal); }
+    .platform[aria-pressed="true"] { color: var(--uel-midnight); background: var(--uel-teal); border-color: var(--uel-teal); }
+    .options { margin-top: 18px; color: var(--uel-muted); font-size: 15px; }
+    .options code { color: var(--uel-mist); }
+
+    footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--uel-muted); font-size: 14px; }
+    footer .footer-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .footer-links { margin-left: auto; display: flex; gap: 20px; }
+    .footer-links a { color: var(--uel-muted); }
+    .footer-links a:hover { color: var(--uel-mist); }
+    .small-print { margin: 22px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--uel-slate); max-width: 60em; }
+    .feedback { margin-top: 26px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 15px; color: #C9D4E1; }
+    .feedback strong { color: var(--uel-mist); }
+    footer .lockup .wordmark { font-size: 19px; }
+
+    @media (max-width: 900px) {
+      .hero .wrap, .roadmap { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      nav { display: none; }
+    }
+    @media (max-width: 600px) {
+      .grid, .ticks { grid-template-columns: 1fr; }
+      .hero { padding: 64px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- The mark, unchanged: the U as a path down through a tree's nodes and back up. -->
+    <symbol id="mark" viewBox="0 0 120 120">
+      <path d="M30 30 V66 a30 30 0 0 0 60 0 V30" fill="none" stroke="#2DD4BF" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="30" cy="30" r="10" fill="#F5B83D"/>
+      <circle cx="60" cy="96" r="8" fill="#0B1426" stroke="#2DD4BF" stroke-width="5"/>
+      <circle cx="90" cy="30" r="10" fill="#2DD4BF"/>
+      <circle cx="90" cy="30" r="4" fill="#0B1426"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap">
+    <a class="lockup" href="#top" aria-label="Universel">
+      <svg width="34" height="34" role="img" aria-hidden="true"><use href="#mark"/></svg>
+      <span class="wordmark">universel</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#what">What it is</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#showcase">Showcase</a>
+      <a href="#try">Try it</a>
+      <a href="https://github.com/orthodox-engineering/universel-showcase">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <svg class="contours" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#2DD4BF" stroke-opacity="0.10" stroke-width="1.3">
+        <path d="M120 120 C 220 40, 380 60, 400 160 S 300 330, 180 300 S 40 200, 120 120 Z"/>
+        <path d="M150 140 C 230 80, 350 95, 365 170 S 290 295, 195 272 S 85 205, 150 140 Z"/>
+        <path d="M180 160 C 240 120, 320 130, 330 180 S 280 255, 210 242 S 130 205, 180 160 Z"/>
+        <path d="M210 178 C 250 155, 292 165, 296 190 S 268 222, 228 214 S 180 200, 210 178 Z"/>
+        <path d="M820 380 C 960 290, 1150 330, 1170 440 S 1020 600, 880 580 S 700 470, 820 380 Z"/>
+        <path d="M860 405 C 960 345, 1110 370, 1125 450 S 1010 560, 900 545 S 770 465, 860 405 Z"/>
+        <path d="M900 430 C 970 395, 1070 410, 1080 460 S 1000 520, 925 510 S 840 470, 900 430 Z"/>
+        <path d="M940 452 C 985 432, 1035 442, 1038 468 S 995 492, 955 486 S 910 470, 940 452 Z"/>
+      </g>
+      <path d="M60 560 C 260 520, 380 600, 560 540 S 820 420, 900 300 S 1060 140, 1150 90" fill="none" stroke="#7F8FA8" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <circle cx="60" cy="560" r="7" fill="#F5B83D" fill-opacity="0.7"/>
+      <circle cx="560" cy="540" r="6" fill="none" stroke="#2DD4BF" stroke-opacity="0.6" stroke-width="3"/>
+      <circle cx="1150" cy="90" r="7" fill="#2DD4BF" fill-opacity="0.7"/>
+    </svg>
+    <div class="wrap">
+      <div>
+        <div class="badge">Open source soon</div>
+        <h1>An enterprise-grade language, starting on the JVM.</h1>
+        <p class="lead">Universel navigates, queries and transforms any data (Java objects, maps, JSON, XML, CSV, YAML and
+          files) with expressions that compile to JVM bytecode. And it grows into a whole language: classes, records,
+          patterns and programs of many files, side by side with Java.</p>
+        <div class="actions">
+          <a class="button primary" href="#try">Run the showcase</a>
+          <a class="button quiet" href="#roadmap">See the roadmap</a>
+        </div>
+        <p class="feedback"><strong>Universel is in its feedback stage.</strong> All feedback is welcome:
+          <a href="https://github.com/orthodox-engineering/universel-showcase/issues">tell us what you think</a>. It will
+          shortly be available for use in your own applications.</p>
+      </div>
+      <div class="code-card" aria-label="Universel examples">
+<pre><span class="c">// the SKUs of every expensive line of every order</span>
+<span class="n">orders</span><span class="o">\</span><span class="n">lines</span><span class="o">[</span><span class="n">price</span> <span class="o">&gt;</span> <span class="d">100</span><span class="o">]\</span><span class="n">sku</span>
+
+<span class="c">// staff over 30, by name</span>
+<span class="k">select</span> <span class="n">name</span> <span class="k">from</span> <span class="n">staff</span> <span class="k">where</span> <span class="n">age</span> <span class="o">&gt;</span> <span class="d">30</span> <span class="k">order by</span> <span class="n">name</span>
+
+<span class="c">// the file system is data too</span>
+<span class="n">dir</span><span class="o">\*[</span><span class="n">extension</span> <span class="o">==</span> <span class="s">'log'</span><span class="o">]\</span><span class="n">name</span>
+
+<span class="c">// and a language: records, patterns, switch</span>
+<span class="k">record</span> <span class="n">Point</span>(<span class="k">int</span> <span class="n">x</span>, <span class="k">int</span> <span class="n">y</span>) {}
+<span class="k">switch</span> (<span class="n">shape</span>) {
+  <span class="k">case</span> <span class="n">Point</span>(<span class="k">var</span> <span class="n">x</span>, <span class="k">var</span> <span class="n">y</span>) <span class="o">-&gt;</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span>
+  <span class="k">default</span> <span class="o">-&gt;</span> <span class="d">0</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <section id="what">
+    <div class="wrap">
+      <div class="eyebrow">What it is</div>
+      <div class="intro">
+        <h2>One language for the data in everything.</h2>
+        <p class="muted">Most applications spend their time finding, filtering and reshaping data that lives in different
+          places and formats. Universel gives that work one notation, compiled and typed, that runs wherever Java runs.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><h3><span class="node start"></span>Navigate anything</h3>
+          <p>One path syntax over objects, maps, JSON, XML, CSV, YAML and the file system: <code>orders\lines[qty &gt; 1]\sku</code>.</p></div>
+        <div class="card"><h3><span class="node ring"></span>Query like SQL</h3>
+          <p><code>select</code> with <code>where</code>, <code>group by</code>, <code>having</code>, <code>order by</code>, joins and aggregates, over any collection.</p></div>
+        <div class="card"><h3><span class="node end"></span>Compiled for the JVM</h3>
+          <p>Compiled to bytecode: static types where they are known, dynamic where they are not. It calls Java, and Java calls it.</p></div>
+        <div class="card"><h3><span class="node start"></span>A whole language</h3>
+          <p>Classes, interfaces, records, enums, sealed types, pattern-matching <code>switch</code> and lambdas; programs of many files compiled ahead of time.</p></div>
+        <div class="card"><h3><span class="node ring"></span>Errors where they are</h3>
+          <p>Every error and warning carries its exact line and columns, and every example in the documentation runs as a test.</p></div>
+        <div class="card"><h3><span class="node end"></span>Scripts and a shell</h3>
+          <p><code>ush</code> runs expressions and scripts from bash, zsh, PowerShell or cmd, with a standard library for files, JSON, CSV, HTTP and more.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <div class="wrap">
+      <div class="eyebrow">Roadmap</div>
+      <div class="intro">
+        <h2>From expressions to a general-purpose language.</h2>
+        <p class="muted">Universel follows its own roadmap, one stage at a time, each built, tested against thousands of
+          conformance cases and documented before the next.</p>
+      </div>
+      <div class="roadmap">
+        <div>
+          <h3>Done</h3>
+          <ol class="route">
+            <li class="done"><strong>Expressions and navigation</strong><span>Gradual typing, navigation over any data, lazy streaming</span></li>
+            <li class="done"><strong>Select</strong><span>Queries with grouping, aggregates and joins</span></li>
+            <li class="done"><strong>Scripting, the standard library and ush</strong><span>Variables, loops, functions, lambdas, files, JSON, CSV, YAML, XML, HTTP</span></li>
+            <li class="done"><strong>The statements Java relies on</strong><span>Assignment through navigation, varargs, labelled loops, switch</span></li>
+            <li class="done"><strong>Programs of many files</strong><span>Compiled ahead of time with uelc, run with the runtime jar alone</span></li>
+            <li class="done"><strong>Classes, records, enums and patterns</strong><span>Inheritance, annotations, sealed types, record patterns</span></li>
+          </ol>
+        </div>
+        <div>
+          <h3>Next</h3>
+          <ol class="route">
+            <li class="next"><strong>Generic declarations</strong><span>Generic classes and methods, with declaration-site variance</span></li>
+            <li class="next"><strong>Maven plugin and publishing</strong><span>Java and Universel compiled together in one module</span></li>
+            <li class="next"><strong>Tooling</strong><span>Syntax highlighting, a language server or IDE plugin, debugging</span></li>
+            <li class="next"><strong>Guards</strong><span>Choose what a script may use, so scripts can be run safely anywhere</span></li>
+            <li class="goal"><strong>Open source</strong><span>The language, its runtime and its documentation</span></li>
+          </ol>
+          <div class="yardstick"><strong>The yardstick:</strong> a real module of an application (a Spring service with
+            entities, a repository, a controller and JUnit tests) written in Universel, built by Maven, called from Java
+            and calling Java.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="showcase">
+    <div class="wrap">
+      <div class="eyebrow">The showcase</div>
+      <div class="intro">
+        <h2>See it run, on your own machine.</h2>
+        <p class="muted">The Universel Showcase is a workbench for the language: write a script, run it, and see what it
+          gives, laid out by type. Every example from Universel's documentation is there to start from.</p>
+      </div>
+      <img class="shot" src="assets/showcase.png" alt="The Universel Showcase: examples named in English on the left, a script and its result on the right" width="1440" height="900">
+      <ul class="ticks">
+        <li>Over 200 runnable examples, each named in plain English, from the cheat sheet, user guide, reference and specification</li>
+        <li>Your own scripts in a scratch pad, kept in your browser</li>
+        <li>Results by type: values, lists, maps and query rows as tables, trees</li>
+        <li>Errors and warnings marked on the exact lines and columns</li>
+        <li>Bindings: give a script any value to work on</li>
+        <li>Each result checked against what the documentation says</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="try">
+    <div class="wrap">
+      <div class="eyebrow">Try it</div>
+      <div class="intro">
+        <h2>All you need is Docker.</h2>
+        <p class="muted">The showcase comes as one Docker image, with everything inside: Java, Universel and the web app.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div>
+          <h3>Install Docker</h3>
+          <p class="muted">Docker Desktop on Windows or macOS, or Docker Engine on Linux:
+            <a data-docker-link href="https://docs.docker.com/get-started/get-docker/">get Docker</a>.</p>
+        </div></div>
+        <div class="step"><div>
+          <h3>Run the showcase</h3>
+          <p class="muted">The first time, Docker downloads the image (about 150 MB) from
+            <a data-image-link href="https://hub.docker.com/r/lamerexter/universel-showcase">Docker Hub</a>. It is built for
+            Intel and AMD machines and for Apple silicon and other ARM machines.</p>
+          <div class="platforms" role="group" aria-label="Your machine">
+            <span class="muted" data-detected>Your machine:</span>
+            <button type="button" class="platform" data-platform="linux/amd64">Intel or AMD</button>
+            <button type="button" class="platform" data-platform="linux/arm64">Apple silicon or ARM</button>
+          </div>
+          <div class="command"><code data-command>docker run --rm -p 127.0.0.1:8080:8080 lamerexter/universel-showcase</code><button class="copy" type="button">Copy</button></div>
+        </div></div>
+        <div class="step"><div>
+          <h3>Open it</h3>
+          <p class="muted">Go to <a href="http://localhost:8080">http://localhost:8080</a>, pick an example or write your
+            own, and press Run (or Ctrl+Enter). Stop the showcase with Ctrl+C.</p>
+        </div></div>
+      </div>
+      <p class="options">Another port: <code>-p 127.0.0.1:9090:8080</code>, then open localhost:9090. A longer time
+        limit for each script: <code>-e SHOWCASE_TIMEOUT_MS=10000</code>.</p>
+      <div class="note"><strong>Run it on your own machine.</strong> Scripts run without restrictions inside the
+        container, as any program you run would. That's why the command above keeps the showcase to your own machine
+        (<code>127.0.0.1</code>). Universel's guards will make scripts safe to run anywhere.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-row">
+      <a class="lockup" href="#top" aria-label="Universel">
+        <svg width="26" height="26" aria-hidden="true"><use href="#mark"/></svg>
+        <span class="wordmark">universel</span>
+      </a>
+      <span>An enterprise-grade language for the JVM. Open source soon.</span>
+      <span class="footer-links">
+        <a href="https://github.com/orthodox-engineering/universel-showcase">GitHub</a>
+        <a data-image-link href="https://hub.docker.com/r/lamerexter/universel-showcase">Docker Hub</a>
+        <a href="https://github.com/orthodox-engineering/universel-showcase/issues">Feedback</a>
+      </span>
+    </div>
+    <p class="small-print">© 2026 Orthodox Group Limited. All rights reserved. No part of this website, the Universel
+      Showcase or the Universel name and brand may be copied or reproduced without the express written consent of
+      Orthodox Group Limited.</p>
+  </div>
+</footer>
+
+<script>
+  // The showcase's image on Docker Hub: set it here, and every command and link on the page follows.
+  const IMAGE = 'lamerexter/universel-showcase'
+
+  // The image is built for linux/amd64 and linux/arm64, and Docker picks the one for the machine by itself. The page
+  // still names the visitor's machine, and puts the matching --platform in the command, when it can tell.
+  const command = document.querySelector('[data-command]')
+  const detected = document.querySelector('[data-detected]')
+  const buttons = document.querySelectorAll('[data-platform]')
+  const commandFor = (platform) =>
+    `docker run --rm${platform ? ` --platform ${platform}` : ''} -p 127.0.0.1:8080:8080 ${IMAGE}`
+  const choose = (platform, how) => {
+    command.textContent = commandFor(platform)
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.platform === platform)))
+    detected.textContent = how
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => choose(b.dataset.platform, 'Your machine:')))
+
+  /** linux/arm64, linux/amd64, or null when the browser does not say. */
+  async function detectPlatform() {
+    const ua = navigator.userAgent
+    try {
+      // Chrome and Edge say outright.
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        const { architecture } = await navigator.userAgentData.getHighEntropyValues(['architecture'])
+        if (architecture === 'arm') return 'linux/arm64'
+        if (architecture === 'x86') return 'linux/amd64'
+      }
+    } catch { /* not allowed: guess below */ }
+    if (/aarch64|arm64/i.test(ua)) return 'linux/arm64'
+    if (/Macintosh/.test(ua)) {
+      // Safari and Firefox call every Mac "Intel"; an Apple GPU means Apple silicon.
+      try {
+        const gl = document.createElement('canvas').getContext('webgl')
+        const info = gl && gl.getExtension('WEBGL_debug_renderer_info')
+        const renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''
+        if (/Apple/i.test(renderer) && !/Intel|AMD|Radeon/i.test(renderer)) return 'linux/arm64'
+        if (/Intel|AMD|Radeon/i.test(renderer)) return 'linux/amd64'
+      } catch { /* no WebGL */ }
+      return null
+    }
+    if (/Windows|Linux|X11/.test(ua) && /x86_64|Win64|WOW64|x64|amd64|Linux/i.test(ua)) return 'linux/amd64'
+    return null
+  }
+  detectPlatform().then((platform) => {
+    if (platform) choose(platform, 'Detected:')
+    else detected.textContent = 'Docker picks your machine\'s version. Or choose:'
+  })
+
+  // The Docker download page for the visitor's system.
+  const docker = document.querySelector('[data-docker-link]')
+  if (/Macintosh/.test(navigator.userAgent)) docker.href = 'https://docs.docker.com/desktop/setup/install/mac-install/'
+  else if (/Windows/.test(navigator.userAgent)) docker.href = 'https://docs.docker.com/desktop/setup/install/windows-install/'
+  else if (/Linux|X11/.test(navigator.userAgent)) docker.href = 'https://docs.docker.com/engine/install/'
+
+  document.querySelectorAll('[data-image-link]').forEach((el) => {
+    el.href = 'https://hub.docker.com/r/' + IMAGE.replace(/:.*$/, '')
+  })
+  document.querySelectorAll('.command').forEach((box) => {
+    const button = box.querySelector('.copy')
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(box.querySelector('code').textContent)
+        button.textContent = 'Copied'
+      } catch {
+        button.textContent = 'Select and copy'
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 1600)
+    })
+  })
+</script>
+</body>
+</html>

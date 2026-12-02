@@ -1,0 +1,16 @@
+Copyright (c) 2026 Orthodox Group Limited. All rights reserved.
+
+This repository, the Universel Showcase, its Docker images and its website, and the Universel name, mark and brand,
+are the property of Orthodox Group Limited. You may view this repository, and download and run the Universel
+Showcase's Docker image on your own machine to try Universel.
+
+No part of it may be copied, reproduced, modified, distributed or published, in whole or in part, without the express
+written consent of Orthodox Group Limited.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The fonts in webapp/src/brand/fonts and website/assets/fonts (Space Grotesk, Inter and JetBrains Mono) are under the
+SIL Open Font License 1.1, by their authors.

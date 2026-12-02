@@ -1,0 +1,23 @@
+# The Universel Showcase service. Every setting can be given in the environment: SHOWCASE_TIMEOUT_MS=10000, ...
+server:
+  port: ${SERVER_PORT:8080}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+
+spring:
+  application:
+    name: universel-showcase
+  web:
+    resources:
+      # The built web app (webapp/dist). Its routes are in the URL's fragment (#/...), so it is one page.
+      static-locations: file:${showcase.web-dir}/
+
+showcase:
+  web-dir: ${SHOWCASE_WEB_DIR:../webapp/dist}
+  workers: 2
+  timeout-ms: 5000
+  max-timeout-ms: 60000
+  max-script-length: 200000
+  worker-java: ""
+  worker-classpath: ../worker/target/worker/lib/*
+  worker-jvm-options: -Xmx512m,-Xss4m,-XX:+UseSerialGC
+  worker-start-ms: 60000

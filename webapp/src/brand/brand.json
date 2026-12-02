@@ -1,0 +1,63 @@
+{
+  "palette": {
+    "midnight": {
+      "name": "Midnight",
+      "hex": "#0B1426",
+      "use": "backgrounds, dark surfaces, text on light"
+    },
+    "panel": {
+      "name": "Midnight Panel",
+      "hex": "#13203A",
+      "use": "cards and code panels on Midnight"
+    },
+    "teal": {
+      "name": "Signal Teal",
+      "hex": "#2DD4BF",
+      "use": "the mark, links, highlights, operators in code"
+    },
+    "teal-deep": {
+      "name": "Deep Teal",
+      "hex": "#0F766E",
+      "use": "the mark and links on light backgrounds"
+    },
+    "amber": {
+      "name": "Beacon Amber",
+      "hex": "#F5B83D",
+      "use": "the start node, primary buttons, keywords; sparingly"
+    },
+    "mist": {
+      "name": "Mist",
+      "hex": "#E6EDF5",
+      "use": "the wordmark and text on Midnight; light backgrounds"
+    },
+    "slate": {
+      "name": "Slate",
+      "hex": "#64748B",
+      "use": "secondary text, rules, comments"
+    },
+    "muted": {
+      "name": "Muted",
+      "hex": "#7F8FA8",
+      "use": "tertiary text on Midnight"
+    }
+  },
+  "semantic": {
+    "success": "#34D399",
+    "warning": "#F5B83D",
+    "error": "#F87171",
+    "info": "#2DD4BF"
+  },
+  "syntax": {
+    "keyword": "#F5B83D",
+    "name": "#E6EDF5",
+    "operator": "#2DD4BF",
+    "string": "#A7F3D0",
+    "number": "#FDBA74",
+    "comment": "#64748B"
+  },
+  "type": {
+    "display": "Space Grotesk",
+    "body": "Inter",
+    "code": "JetBrains Mono"
+  }
+}

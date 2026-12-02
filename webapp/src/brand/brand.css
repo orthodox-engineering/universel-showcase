@@ -1,0 +1,23 @@
+:root {
+  --uel-midnight: #0B1426;  /* Midnight: backgrounds, dark surfaces, text on light */
+  --uel-panel: #13203A;  /* Midnight Panel: cards and code panels on Midnight */
+  --uel-teal: #2DD4BF;  /* Signal Teal: the mark, links, highlights, operators in code */
+  --uel-teal-deep: #0F766E;  /* Deep Teal: the mark and links on light backgrounds */
+  --uel-amber: #F5B83D;  /* Beacon Amber: the start node, primary buttons, keywords; sparingly */
+  --uel-mist: #E6EDF5;  /* Mist: the wordmark and text on Midnight; light backgrounds */
+  --uel-slate: #64748B;  /* Slate: secondary text, rules, comments */
+  --uel-muted: #7F8FA8;  /* Muted: tertiary text on Midnight */
+  --uel-success: #34D399;
+  --uel-warning: #F5B83D;
+  --uel-error: #F87171;
+  --uel-info: #2DD4BF;
+  --uel-syntax-keyword: #F5B83D;
+  --uel-syntax-name: #E6EDF5;
+  --uel-syntax-operator: #2DD4BF;
+  --uel-syntax-string: #A7F3D0;
+  --uel-syntax-number: #FDBA74;
+  --uel-syntax-comment: #64748B;
+  --uel-font-display: 'Space Grotesk', sans-serif;
+  --uel-font-body: 'Inter', sans-serif;
+  --uel-font-code: 'JetBrains Mono', monospace;
+}
