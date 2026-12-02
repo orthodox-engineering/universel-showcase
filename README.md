@@ -29,7 +29,8 @@ docker run --rm -p 127.0.0.1:8080:8080 lamerexter/universel-showcase
 ```
 
 The image is on Docker Hub as [lamerexter/universel-showcase](https://hub.docker.com/r/lamerexter/universel-showcase);
-the source is here, [orthodox-engineering/universel-showcase](https://github.com/orthodox-engineering/universel-showcase).
+the source is here, [orthodox-engineering/universel-showcase](https://github.com/orthodox-engineering/universel-showcase);
+and the website is at <https://orthodox-engineering.github.io/universel-showcase/>.
 
 Then open <http://localhost:8080>. Stop it with Ctrl+C. The image is built for Intel and AMD machines (`linux/amd64`)
 and for Apple silicon and other ARM machines (`linux/arm64`); Docker picks the right one.
