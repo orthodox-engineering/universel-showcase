@@ -26,7 +26,7 @@ java -Djarmode=tools -jar service/target/universel-showcase-service-0.0.1-SNAPSH
 
 if [ "${PUSH:-}" = "1" ]; then
   IMAGE="${IMAGE:-lamerexter/universel-showcase}"
-  VERSION="${VERSION:-$(sed -n 's:.*"version": "\(.*\)".*:\1:p' webapp/package.json | head -1)}"
+  VERSION="${VERSION:-$(node -p "require('./webapp/package.json').version")}"
   PLATFORMS="${PLATFORMS:-linux/amd64,linux/arm64}"
   docker buildx build -f docker/Dockerfile --platform "$PLATFORMS" -t "$IMAGE:latest" -t "$IMAGE:$VERSION" --push .
   echo "pushed $IMAGE:latest and $IMAGE:$VERSION for $PLATFORMS"
