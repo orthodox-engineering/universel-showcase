@@ -21,3 +21,6 @@
   --uel-font-body: 'Inter', sans-serif;
   --uel-font-code: 'JetBrains Mono', monospace;
 }
+
+/* Code colours (Universel's syntax colouring in the editor): brand.json's syntax and syntaxLight, set by the editor
+   (src/editor/universel.ts) as --uel-code-* for each theme. */

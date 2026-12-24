@@ -55,6 +55,14 @@
     "number": "#FDBA74",
     "comment": "#64748B"
   },
+  "syntaxLight": {
+    "keyword": "#B45309",
+    "name": "#0B1426",
+    "operator": "#0F766E",
+    "string": "#047857",
+    "number": "#C2410C",
+    "comment": "#64748B"
+  },
   "type": {
     "display": "Space Grotesk",
     "body": "Inter",

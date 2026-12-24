@@ -11,7 +11,8 @@ The showcase is the first thing to wear Universel's brand, "Pathfinder", chosen 
 * **Palette:** Midnight `#0B1426`, Midnight Panel `#13203A`, Signal Teal `#2DD4BF`, Deep Teal `#0F766E`,
   Beacon Amber `#F5B83D`, Mist `#E6EDF5`, Slate `#64748B`, Muted `#7F8FA8`.
 * **States:** success `#34D399`, warning `#F5B83D`, error `#F87171`, info `#2DD4BF`.
-* **Code:** keyword `#F5B83D`, name `#E6EDF5`, operator `#2DD4BF`, string `#A7F3D0`, number `#FDBA74`, comment `#64748B`.
+* **Code:** keyword `#F5B83D`, name `#E6EDF5`, operator `#2DD4BF`, string `#A7F3D0`, number `#FDBA74`, comment `#64748B`;
+  on light backgrounds keyword `#B45309`, name `#0B1426`, operator `#0F766E`, string `#047857`, number `#C2410C`.
 * **Type:** Space Grotesk for headings, Inter for reading, JetBrains Mono for code.
 * **Imagery:** map contours and dotted routes joining nodes, in two colours, low contrast, used sparingly.
 
@@ -41,5 +42,6 @@ Universel's brand kit, not here:
   ("Pick an example, or write a script"), never behind the working panes; the three nodes lit in turn while a worker
   runs a script; ✓ ⚠ ✗ in the state colours beside each example run in this visit.
 * **Code** is shown exactly as written: ligatures are off everywhere (JetBrains Mono would draw `->` as an arrow).
-* **Not yet:** syntax colouring. The brand's code colours are ready (`brand.json`, `syntax`), and wait for Universel's
-  own tooling to tell keywords, names and operators apart (design D8).
+* **Syntax colouring** in the editor, with Universel's own token classes (its grammar, `editors/syntax` in the Universel
+  repository): keywords and word operators amber, operators and `${…}` teal, strings mint, numbers orange, comments
+  slate (`brand.json`, `syntax`); on light backgrounds, deeper tones of the same hues (`syntaxLight`), to read as text.

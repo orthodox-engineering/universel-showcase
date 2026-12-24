@@ -14,7 +14,8 @@ Each stage is built on its own branch and merged into `master` when its build pa
 
 ## Later
 
-* Syntax colouring and formatting, from Universel's own tooling when it has it.
+* Formatting, from Universel's own tooling when it has it. (Syntax colouring done 24 Dec 2026, with Universel's
+  grammar's token classes.)
 * Sharing a script by link.
 * Universel's conformance suite (`*.uelt`) as another set of examples.
 * Hosting publicly, only once Universel can restrict what a script may use.

@@ -12,6 +12,7 @@ import {
 } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint'
+import { universel } from './universel'
 
 /** A part of the text to underline, with what is wrong there. */
 export interface Mark {
@@ -40,8 +41,8 @@ interface Props {
 }
 
 /**
- * A plain-text editor with line numbers, for Universel scripts and bindings. Universel has no colouring or formatting
- * tooling yet (design D8), so there is none here; what is wrong is underlined, with the message on hovering.
+ * An editor with line numbers for Universel scripts and bindings, coloured as Universel (its grammar's token classes,
+ * in the brand's code colours); what is wrong is underlined, with the message on hovering.
  */
 export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEditor(
   { value, onChange, onRun, marks, ariaLabel, placeholder, minHeight = 120, maxHeight = '50vh' },
@@ -65,6 +66,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEdito
           drawSelection(),
           history(),
           lintGutter(),
+          universel(),
           EditorView.lineWrapping,
           placeholder ? placeholderText(placeholder) : [],
           keymap.of([
