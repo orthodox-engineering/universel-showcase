@@ -18,37 +18,40 @@ const KEYWORDS = new Set([
   'permits', 'extends', 'implements', 'throws', 'class', 'interface', 'enum', 'record', 'var', 'function', 'void',
   'boolean', 'byte', 'char', 'short', 'int', 'long', 'float', 'double',
 ])
-const WORD_OPERATORS = new Set(['and', 'or', 'not', 'in', 'is', 'instanceof', 'between', 'contains', 'equals', 'equal', 'as'])
+const WORD_OPERATORS = new Set(['and', 'or', 'not', 'in', 'is', 'instanceof', 'between', 'contains', 'matches', 'equals', 'equal', 'as'])
 const CONSTANTS = new Set(['true', 'false', 'null'])
 const HYPHENATED = /^(starts-with|ends-with|ancestor-or-self|descendant-or-self|following-sibling|preceding-sibling|non-sealed)\b/
 
 /** Where the tokenizer is between lines: in a block comment, in a string, or in an interpolation within one. */
 export interface UniverselState {
   /** The string being read: its closing quote(s) and whether it interpolates; null when not in a string. */
-  string: { close: string; interpolated: boolean } | null
+  string: { close: string; interpolated: boolean; raw?: boolean; regex?: boolean } | null
   /** The strings enclosing interpolations being read, outermost first, with each interpolation's brace depth. */
-  interpolations: { close: string; depth: number }[]
+  interpolations: { close: string; depth: number; raw?: boolean; regex?: boolean }[]
   comment: boolean
 }
 
 function readString(stream: StringStream, state: UniverselState): string {
   const string = state.string!
   while (!stream.eol()) {
+    // A raw string's backtick is written twice within it.
+    if (string.close === '`' && stream.match('``')) continue
     if (stream.match(string.close)) {
+      if (string.regex) stream.match(/^[imsxu]*/)                 // a pattern's flags
       state.string = null
       return 'string'
     }
     if (string.interpolated && stream.match('${', false)) {
       if (stream.pos > stream.start) return 'string'           // the text before the interpolation first
       stream.match('${')
-      state.interpolations.push({ close: string.close, depth: 0 })
+      state.interpolations.push({ close: string.close, depth: 0, raw: string.raw, regex: string.regex })
       state.string = null
       return 'meta'
     }
-    if (stream.next() === '\\') stream.next()
+    if (stream.next() === '\\' && !string.raw) stream.next()
   }
-  // A single-quoted or double-quoted string ends with its line.
-  if (string.close.length === 1) state.string = null
+  // A single-quoted or double-quoted string ends with its line; a raw one may span lines.
+  if (string.close.length === 1 && string.close !== '`') state.string = null
   return 'string'
 }
 
@@ -77,7 +80,7 @@ export const universelParser: StreamParser<UniverselState> = {
       if (stream.peek() === '}' && interpolation.depth === 0) {
         stream.next()
         state.interpolations.pop()
-        state.string = { close: interpolation.close, interpolated: true }
+        state.string = { close: interpolation.close, interpolated: true, raw: interpolation.raw, regex: interpolation.regex }
         return 'meta'
       }
       if (stream.peek() === '{') interpolation.depth++
@@ -98,6 +101,17 @@ export const universelParser: StreamParser<UniverselState> = {
         state.comment = false
       } else stream.skipToEnd()
       return 'comment'
+    }
+    // A pattern, ~ before any string (its contents raw, flags after it), and a raw string in backticks.
+    for (const [open, interpolated] of [['~"""', true], ["~'''", false], ['~"', true], ["~'", false], ['~`', false]] as const) {
+      if (stream.match(open)) {
+        state.string = { close: open.slice(1), interpolated, raw: true, regex: true }
+        return readString(stream, state)
+      }
+    }
+    if (stream.match('`')) {
+      state.string = { close: '`', interpolated: false, raw: true }
+      return readString(stream, state)
     }
     for (const [open, interpolated] of [['"""', true], ["'''", false], ['"', true], ["'", false]] as const) {
       if (stream.match(open)) {
