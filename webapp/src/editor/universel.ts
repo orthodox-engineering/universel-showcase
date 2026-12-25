@@ -12,7 +12,8 @@ import brand from '../brand/brand.json'
 const KEYWORDS = new Set([
   'if', 'else', 'for', 'while', 'do', 'return', 'break', 'continue', 'switch', 'case', 'default', 'try', 'catch', 'finally',
   'throw', 'when', 'then', 'endcase', 'assert', 'select', 'distinct', 'from', 'where', 'order', 'group', 'by', 'having',
-  'limit', 'offset', 'join', 'on', 'asc', 'desc', 'import', 'package', 'new', 'this', 'super', 'public', 'private',
+  'qualify', 'limit', 'offset', 'join', 'left', 'right', 'full', 'inner', 'outer', 'on', 'asc', 'desc', 'over', 'partition',
+  'unbounded', 'preceding', 'following', 'import', 'package', 'new', 'this', 'super', 'public', 'private',
   'protected', 'static', 'final', 'abstract', 'native', 'synchronized', 'transient', 'volatile', 'strictfp', 'sealed',
   'permits', 'extends', 'implements', 'throws', 'class', 'interface', 'enum', 'record', 'var', 'function', 'void',
   'boolean', 'byte', 'char', 'short', 'int', 'long', 'float', 'double',

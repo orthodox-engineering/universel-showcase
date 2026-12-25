@@ -34,6 +34,11 @@ describe('Universel colouring', () => {
     expect(styleOf(source, "'A'")).toBe('string')
   })
 
+  it('outer joins and windows', () => {
+    const source = 'select rank() over (partition by d order by p rows 2 preceding) as r from xs as $x left outer join ys as $y on true qualify r <= 3'
+    for (const word of ['over', 'partition', 'preceding', 'left', 'outer', 'join', 'qualify']) expect(styleOf(source, word)).toBe('keyword')
+  })
+
   it('numbers with their suffixes, and ranges', () => {
     for (const n of ['42', '1_000', '0xFF', '0b1010', '3.14', '2.5e-3', '1.5D', '10L', '7I']) expect(styleOf(`x = ${n}`, n)).toBe('number')
     expect(tokens('1..5')).toEqual([['1', 'number'], ['..', 'operator'], ['5', 'number']])
