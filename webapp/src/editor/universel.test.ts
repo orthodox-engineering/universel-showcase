@@ -39,6 +39,10 @@ describe('Universel colouring', () => {
     for (const word of ['over', 'partition', 'preceding', 'left', 'outer', 'join', 'qualify']) expect(styleOf(source, word)).toBe('keyword')
   })
 
+  it('operator marks an operator method', () => {
+    expect(styleOf('operator Money plus(Money other) { other }', 'operator')).toBe('keyword')
+  })
+
   it('raw strings, patterns with their flags, and the matching operators', () => {
     expect(tokens('`C:\\Users``x`')).toEqual([['`C:\\Users``x`', 'string']])
     expect(tokens('~`(\\d+)`i')).toEqual([['~`(\\d+)`i', 'string']])
