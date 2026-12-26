@@ -64,6 +64,26 @@ describe('Universel colouring', () => {
     expect(styleOf('"${m[\'a\'] + "}"}"', "'a'")).toBe('string')
   })
 
+  it('XML literals: tags, attributes, values, text, entities and ${...} as code', () => {
+    expect(tokens('var p = <p class="note" id=${n}>Hi ${name} &amp; <b>x</b></p>')).toEqual([
+      ['var', 'keyword'], ['p', 'variableName'], ['=', 'operator'], ['<p', 'keyword'], ['class', 'variableName'], ['=', 'operator'],
+      ['"', 'string'], ['note"', 'string'], ['id', 'variableName'], ['=', 'operator'], ['${', 'meta'], ['n', 'variableName'], ['}', 'meta'],
+      ['>', 'operator'], ['${', 'meta'], ['name', 'variableName'], ['}', 'meta'], ['&amp;', 'atom'], ['<b', 'keyword'], ['>', 'operator'], ['</b>', 'keyword'],
+      ['</p>', 'keyword'],
+    ])
+    expect(styleOf('<ul>\n  ${xs\\(<li>${.}</li>)}\n</ul>.size()', 'size')).toBe('function')
+    expect(styleOf('<!-- note --><x/>', '<!-- note -->')).toBeUndefined()
+  })
+
+  it('a comparison and generics are not markup', () => {
+    expect(styleOf('a <b', '<')).toBe('operator')
+    expect(styleOf('List<String> xs', 'String')).toBe('typeName')
+    expect(styleOf('<T> T first(List<T> xs) { xs.get(0) }', 'first')).toBe('function')
+    expect(styleOf('U.<String>id(x)', 'id')).toBe('function')
+    expect(styleOf('if (vip) <b>VIP</b>', '<b')).toBe('keyword')
+    expect(styleOf('f(x) <b', '<')).toBe('operator')
+  })
+
   it('multi-line strings and comments carry over lines', () => {
     expect(tokens('"""Dear\n${name},"""')).toEqual([['"""Dear', 'string'], ['${', 'meta'], ['name', 'variableName'], ['}', 'meta'], [',"""', 'string']])
     expect(tokens('/* one\ntwo */ x')).toEqual([['/* one', 'comment'], ['two */', 'comment'], ['x', 'variableName']])

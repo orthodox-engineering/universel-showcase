@@ -27,8 +27,112 @@ export interface UniverselState {
   /** The string being read: its closing quote(s) and whether it interpolates; null when not in a string. */
   string: { close: string; interpolated: boolean; raw?: boolean; regex?: boolean } | null
   /** The strings enclosing interpolations being read, outermost first, with each interpolation's brace depth. */
-  interpolations: { close: string; depth: number; raw?: boolean; regex?: boolean }[]
+  interpolations: { close: string; depth: number; raw?: boolean; regex?: boolean; markup?: number }[]
   comment: boolean
+  /** XML literals being read, outermost first: open elements, in a tag, in a quoted value, in a comment. */
+  markup?: { depth: number; inTag: boolean; quote: string | null; comment: boolean }[]
+  /** Whether the last token was an operand (so '<' is the comparison), and which open brackets are conditions. */
+  operand?: boolean
+  controls?: boolean[]
+  lastWord?: string
+}
+
+const CONTROL_WORDS = new Set(['if', 'while', 'for', 'catch', 'switch', 'synchronized'])
+
+/** Whether markup is being read now (not an interpolation within it). */
+function inMarkup(state: UniverselState): boolean {
+  const markup = state.markup ?? []
+  const interpolation = state.interpolations[state.interpolations.length - 1]
+  return markup.length > (interpolation?.markup ?? 0)
+}
+
+/** "<name" where an operand may begin, not type parameters (<T> T f(...)) or arguments (.<String>id(...)): a literal. */
+function markupStarts(stream: StringStream, state: UniverselState): boolean {
+  if (state.operand || !stream.match(/^<[A-Za-z_]/, false)) return false
+  const rest = stream.string.slice(stream.pos)
+  if (/^<[\w\s,.?&[\]<>]*>\s*[\w.<>[\]]+\s+\w+\s*\(/.test(rest)) return false
+  if (/^<[\w\s,.?&[\]<>]*>\s*\w+\s*\(/.test(rest) && /\.\s*$/.test(stream.string.slice(0, stream.pos))) return false
+  return true
+}
+
+/** A token within markup: tags, attributes and their values, text, entities, comments, CDATA, and ${...}. */
+function readMarkup(stream: StringStream, state: UniverselState): string | null {
+  const markup = state.markup!
+  const frame = markup[markup.length - 1]!
+  const ended = () => {
+    if (frame.depth === 0) {
+      markup.pop()
+      state.operand = true
+    }
+  }
+  if (frame.comment) {
+    if (stream.skipTo('-->')) {
+      stream.match('-->')
+      frame.comment = false
+    } else stream.skipToEnd()
+    return 'comment'
+  }
+  if (frame.quote) {
+    if (stream.match('${')) {
+      state.interpolations.push({ close: '', depth: 0, markup: markup.length })
+      return 'meta'
+    }
+    while (!stream.eol()) {
+      if (stream.match(frame.quote)) {
+        frame.quote = null
+        return 'string'
+      }
+      if (stream.match('${', false)) return 'string'
+      stream.next()
+    }
+    return 'string'
+  }
+  if (frame.inTag) {
+    if (stream.eatSpace()) return null
+    if (stream.match('/>')) {
+      frame.inTag = false
+      ended()
+      return 'operator'
+    }
+    if (stream.match('>')) {
+      frame.inTag = false
+      frame.depth++
+      return 'operator'
+    }
+    if (stream.match('${')) {
+      state.interpolations.push({ close: '', depth: 0, markup: markup.length })
+      return 'meta'
+    }
+    if (stream.match('"') || stream.match("'")) {
+      frame.quote = stream.current()
+      return 'string'
+    }
+    if (stream.match('=')) return 'operator'
+    if (stream.match(/^[A-Za-z_][\w.:-]*/)) return 'variableName'
+    stream.next()
+    return null
+  }
+  if (stream.match(/^<\/[A-Za-z_][\w.:-]*\s*>/)) {
+    frame.depth--
+    ended()
+    return 'keyword'
+  }
+  if (stream.match('<!--')) {
+    frame.comment = true
+    return readMarkup(stream, state)
+  }
+  if (stream.match(/^<!\[CDATA\[.*?\]\]>/)) return 'string'
+  if (stream.match(/^<[A-Za-z_][\w.:-]*/)) {
+    frame.inTag = true
+    return 'keyword'
+  }
+  if (stream.match('${')) {
+    state.interpolations.push({ close: '', depth: 0, markup: markup.length })
+    return 'meta'
+  }
+  if (stream.match(/^&[#\w]+;/)) return 'atom'
+  if (!stream.match(/^[^<$&]+/)) stream.next()
+  return null
 }
 
 function readString(stream: StringStream, state: UniverselState): string {
@@ -63,9 +167,33 @@ function number(stream: StringStream): string {
 
 export const universelParser: StreamParser<UniverselState> = {
   name: 'universel',
-  startState: () => ({ string: null, interpolations: [], comment: false }),
-  copyState: (state) => ({ string: state.string && { ...state.string }, interpolations: state.interpolations.map((i) => ({ ...i })), comment: state.comment }),
+  startState: () => ({ string: null, interpolations: [], comment: false, markup: [], operand: false, controls: [] }),
+  copyState: (state) => ({ string: state.string && { ...state.string }, interpolations: state.interpolations.map((i) => ({ ...i })), comment: state.comment,
+                           markup: (state.markup ?? []).map((m) => ({ ...m })), operand: state.operand, controls: [...(state.controls ?? [])] }),
   token(stream, state) {
+    if (stream.sol() && !state.string && !state.comment && !inMarkup(state)) state.operand = false      // a new line: a statement may begin
+    const style = tokenOf(stream, state)
+    if (inMarkup(state) || state.string) return style
+    const text = stream.current()
+    if (style === null && !text.trim()) return style
+    if (text === '(') state.controls = [...(state.controls ?? []), state.lastWord !== undefined && CONTROL_WORDS.has(state.lastWord)]
+    const markupEnded = (style === 'keyword' && text.startsWith('</')) || (style === 'operator' && text === '/>')
+    if (markupEnded || style === 'variableName' || style === 'typeName' || style === 'number' || style === 'string' || style === 'atom' || style === 'function') state.operand = true
+    else if (text === ')') state.operand = !(state.controls ?? []).pop()
+    else state.operand = text === ']'
+    state.lastWord = /^[A-Za-z_]\w*$/.test(text) ? text : undefined
+    return style
+  },
+  tokenTable: {
+    function: tags.function(tags.variableName),
+    operatorKeyword: tags.operatorKeyword,
+    punctuation: tags.punctuation,
+  },
+  languageData: { commentTokens: { line: '//', block: { open: '/*', close: '*/' } } },
+}
+
+function tokenOf(stream: StringStream, state: UniverselState): string | null {
+  {
     if (state.comment) {
       if (stream.skipTo('*/')) {
         stream.match('*/')
@@ -74,12 +202,14 @@ export const universelParser: StreamParser<UniverselState> = {
       return 'comment'
     }
     if (state.string) return readString(stream, state)
+    if (inMarkup(state)) return readMarkup(stream, state)
     if (stream.eatSpace()) return null
     const interpolation = state.interpolations[state.interpolations.length - 1]
     if (interpolation) {
       if (stream.peek() === '}' && interpolation.depth === 0) {
         stream.next()
         state.interpolations.pop()
+        if (interpolation.markup) return 'meta'                       // back into the markup
         state.string = { close: interpolation.close, interpolated: true, raw: interpolation.raw, regex: interpolation.regex }
         return 'meta'
       }
@@ -119,6 +249,10 @@ export const universelParser: StreamParser<UniverselState> = {
         return readString(stream, state)
       }
     }
+    if (markupStarts(stream, state)) {
+      state.markup = [...(state.markup ?? []), { depth: 0, inTag: false, quote: null, comment: false }]
+      return readMarkup(stream, state)
+    }
     const next = stream.peek() ?? ''
     if (/\d/.test(next)) return number(stream)
     if (next === '@' && stream.match(/^@(?:[a-z_]\w*\.)*[A-Z]\w*/)) return 'meta'
@@ -139,13 +273,7 @@ export const universelParser: StreamParser<UniverselState> = {
     if (stream.match(/^[()[\]{},;.]/)) return 'punctuation'
     stream.next()
     return null
-  },
-  tokenTable: {
-    function: tags.function(tags.variableName),
-    operatorKeyword: tags.operatorKeyword,
-    punctuation: tags.punctuation,
-  },
-  languageData: { commentTokens: { line: '//', block: { open: '/*', close: '*/' } } },
+  }
 }
 
 export const universelLanguage = StreamLanguage.define(universelParser)
