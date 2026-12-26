@@ -72,7 +72,16 @@ describe('Universel colouring', () => {
       ['</p>', 'keyword'],
     ])
     expect(styleOf('<ul>\n  ${xs\\(<li>${.}</li>)}\n</ul>.size()', 'size')).toBe('function')
-    expect(styleOf('<!-- note --><x/>', '<!-- note -->')).toBeUndefined()
+    expect(styleOf('<!-- note --><x/>', '<!-- note -->')).toBe('comment')
+  })
+
+  it('XML literals: doctypes, processing instructions and a leading comment', () => {
+    const source = 'x = <!DOCTYPE html>\n<html><body><?php echo 1?></body></html>.toHtml()'
+    expect(styleOf(source, '<!DOCTYPE html>')).toBe('meta')
+    expect(styleOf(source, '<?php echo 1?>')).toBe('meta')
+    expect(styleOf(source, '<body')).toBe('keyword')
+    expect(styleOf(source, 'toHtml')).toBe('function')
+    expect(styleOf('x = <?xml version="1.0"?><!-- c --><a/>', '<?xml version="1.0"?>')).toBe('meta')
   })
 
   it('a comparison and generics are not markup', () => {

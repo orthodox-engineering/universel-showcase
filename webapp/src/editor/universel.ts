@@ -48,7 +48,7 @@ function inMarkup(state: UniverselState): boolean {
 
 /** "<name" where an operand may begin, not type parameters (<T> T f(...)) or arguments (.<String>id(...)): a literal. */
 function markupStarts(stream: StringStream, state: UniverselState): boolean {
-  if (state.operand || !stream.match(/^<[A-Za-z_]/, false)) return false
+  if (state.operand || !stream.match(/^<(?:[A-Za-z_]|\?[A-Za-z_]|!--|!(?:DOCTYPE|doctype)\b)/, false)) return false
   const rest = stream.string.slice(stream.pos)
   if (/^<[\w\s,.?&[\]<>]*>\s*[\w.<>[\]]+\s+\w+\s*\(/.test(rest)) return false
   if (/^<[\w\s,.?&[\]<>]*>\s*\w+\s*\(/.test(rest) && /\.\s*$/.test(stream.string.slice(0, stream.pos))) return false
@@ -122,6 +122,7 @@ function readMarkup(stream: StringStream, state: UniverselState): string | null 
     return readMarkup(stream, state)
   }
   if (stream.match(/^<!\[CDATA\[.*?\]\]>/)) return 'string'
+  if (stream.match(/^<\?[A-Za-z_][\w.:-]*.*?\?>/) || stream.match(/^<!(?:DOCTYPE|doctype)\b[^>]*>/)) return 'meta'
   if (stream.match(/^<[A-Za-z_][\w.:-]*/)) {
     frame.inTag = true
     return 'keyword'
